@@ -1,11 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, Bell, ChevronDown, FolderKanban, Globe2, ImagePlus, LayoutDashboard, Menu, Plus, Search, Settings2, Shirt, Sparkles, Store, Users, X } from 'lucide-react';
 
 const initialArtists = [
-  {name:'Nicki Minaj', initials:'NM', tone:'pink', projects:8, products:34},
-  {name:'Artist Two', initials:'A2', tone:'purple', projects:0, products:0},
-  {name:'Artist Three', initials:'A3', tone:'blue', projects:0, products:0},
+  {name:'Nicki Minaj', initials:'NM', tone:'pink', projects:0, products:0},
 ];
 const sections = [
   ['Overview',LayoutDashboard],['My Artists',Users],['Eras & Projects',FolderKanban],['Reference Library',ImagePlus],['Website Studio',Globe2],['Merchandise Studio',Shirt],['Store Builder',Store],['Brand & Identity',Sparkles],['Media & Campaigns',Activity],['Fan Community',Users],['Analytics',Activity],['Settings',Settings2]
@@ -18,7 +16,9 @@ const studios = [
 ];
 export default function Home(){
  const [artists,setArtists]=useState(initialArtists); const [active,setActive]=useState('Nicki Minaj');
- const [section,setSection]=useState('Overview'); const [modal,setModal]=useState(false); const [name,setName]=useState(''); const [mobile,setMobile]=useState(false);
+ const [section,setSection]=useState('Overview'); const [modal,setModal]=useState(false); const [name,setName]=useState(''); const [mobile,setMobile]=useState(false); const [storageReady,setStorageReady]=useState(false);
+ useEffect(()=>{try{const saved=localStorage.getItem('artist-world-hq:artists');const savedActive=localStorage.getItem('artist-world-hq:active-artist');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length){setArtists(parsed);if(savedActive&&parsed.some(a=>a.name===savedActive))setActive(savedActive);}}}catch(error){console.error('Could not restore artist workspaces',error);}finally{setStorageReady(true);}},[]);
+ useEffect(()=>{if(!storageReady)return;try{localStorage.setItem('artist-world-hq:artists',JSON.stringify(artists));localStorage.setItem('artist-world-hq:active-artist',active);}catch(error){console.error('Could not save artist workspaces',error);}},[artists,active,storageReady]);
  const current=artists.find(a=>a.name===active)??artists[0];
  function addArtist(){const n=name.trim();if(!n||artists.some(a=>a.name.toLowerCase()===n.toLowerCase()))return;setArtists([...artists,{name:n,initials:n.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),tone:'purple',projects:0,products:0}]);setActive(n);setName('');setModal(false);}
  return <main className="layout">
